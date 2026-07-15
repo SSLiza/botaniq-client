@@ -16,7 +16,7 @@ export default function PestControlPage() {
                         <li>Inspect leaves regularly.</li>
                         <li>Use neem oil.</li>
                         <li>Remove damaged leaves.</li>
-                        <li>Keep your plants clean.</li>
+                        <li>Always keep your plants clean.</li>
                     </ul>
                 </div>
             </section>

@@ -142,7 +142,7 @@ export default function ShopGrid({ search, category, sort, page }: ShopGridProps
                   {plant.title}
                 </h3>
                 <span className="text-xs text-amber-500 font-bold flex items-center gap-0.5">
-                  ★ {plant.rating.toFixed(1)}
+                  ★ {(Number(plant.rating) || 0).toFixed(1)}
                 </span>
               </div>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">
@@ -153,7 +153,7 @@ export default function ShopGrid({ search, category, sort, page }: ShopGridProps
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-zinc-400">Price</span>
                 <span className="text-lg font-black text-green-700 dark:text-green-400">
-                  ${plant.price.toFixed(2)}
+                  ${(Number(plant.price) || 0).toFixed(2)}
                 </span>
               </div>
               <Link

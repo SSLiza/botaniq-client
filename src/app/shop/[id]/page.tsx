@@ -70,7 +70,7 @@ export default async function ProductDetailsPage({
               </h1>
               <div className="flex items-center gap-4 text-sm pt-2">
                 <span className="text-amber-500 font-bold flex items-center gap-0.5">
-                  ★ {product.rating.toFixed(1)} / 5.0
+                   ★ {(Number(product.rating) || 0).toFixed(1)} / 5.0
                 </span>
                 <span className="text-zinc-300 dark:text-zinc-700">|</span>
                 <span className="text-zinc-500">Guaranteed Fresh Delivery</span>
@@ -80,7 +80,7 @@ export default async function ProductDetailsPage({
             <div className="border-y border-zinc-200/60 dark:border-zinc-800/60 py-5 flex items-baseline justify-between">
               <span className="text-sm font-semibold text-zinc-400">Total Price</span>
               <span className="text-3xl font-black text-green-700 dark:text-green-400">
-                ${product.price.toFixed(2)}
+                 ${(Number(product.price) || 0).toFixed(2)}
               </span>
             </div>
 
@@ -139,7 +139,7 @@ export default async function ProductDetailsPage({
                       </p>
                     </div>
                     <div className="flex items-center justify-between border-t border-zinc-100 dark:border-zinc-800 pt-3">
-                      <span className="font-black text-green-700 dark:text-green-400">${plant.price.toFixed(2)}</span>
+                       <span className="font-black text-green-700 dark:text-green-400">${(Number(plant.price) || 0).toFixed(2)}</span>
                       <Link
                         href={`/shop/${plant.id}`}
                         className="py-1.5 px-3 rounded bg-green-700 text-white text-[10px] font-bold"

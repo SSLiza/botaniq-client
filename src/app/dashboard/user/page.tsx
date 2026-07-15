@@ -129,7 +129,7 @@ export default async function UserDashboardPage() {
                   Average Price
                 </div>
                 <div className="text-3xl font-black text-zinc-800 dark:text-white mt-2">
-                  ${avgPrice.toFixed(2)}
+                  ${(Number(avgPrice) || 0).toFixed(2)}
                 </div>
                 <div className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-1">
                   Per active listing
@@ -141,7 +141,7 @@ export default async function UserDashboardPage() {
                   Top Rated
                 </div>
                 <div className="text-3xl font-black text-amber-500 mt-2 flex items-baseline gap-1">
-                  ★ {totalListed > 0 ? highestRating.toFixed(1) : "N/A"}
+                  ★ {totalListed > 0 ? (Number(highestRating) || 0).toFixed(1) : "N/A"}
                 </div>
                 <div className="text-[10px] text-zinc-400 dark:text-zinc-500 mt-1">
                   Highest rated item
@@ -209,7 +209,7 @@ export default async function UserDashboardPage() {
                             <span>{product.category}</span>
                             <span>•</span>
                             <span className="text-amber-500 flex items-center gap-0.5">
-                              ★ {product.rating.toFixed(1)}
+                              ★ {(Number(product.rating) || 0).toFixed(1)}
                             </span>
                           </div>
                         </div>
@@ -217,7 +217,7 @@ export default async function UserDashboardPage() {
 
                       <div className="flex items-center gap-4 shrink-0">
                         <span className="text-sm font-black text-green-700 dark:text-green-400">
-                          ${product.price.toFixed(2)}
+                          ${(Number(product.price) || 0).toFixed(2)}
                         </span>
                         <Link
                           href={`/shop/${product.id}`}

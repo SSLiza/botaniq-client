@@ -1,13 +1,9 @@
 "use server";
 
 import { getDb } from "@/lib/db";
-import {
-  ObjectId,
-  Filter,
-  Document,
-} from "mongodb";
+import { ObjectId } from "mongodb";
 
-export interface Product extends Document {
+export interface Product {
   id: string;
   title: string;
   shortDescription: string;
@@ -28,7 +24,7 @@ export interface GetProductsParams {
   limit?: number;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 function normalizeProduct(p: Partial<Product> & Record<string, unknown>): Product {
   return {
@@ -93,7 +89,7 @@ export async function getProducts({
     const rawProducts: Array<Partial<Product> & Record<string, unknown>> =
       res?.products ?? (Array.isArray(res) ? res : res?.data ?? []);
 
-    const products = rawProducts.map((p) => normalizeProduct(p));
+    const products = rawProducts.map((p: Partial<Product> & Record<string, unknown>) => normalizeProduct(p));
 
     return {
       products,
@@ -114,7 +110,7 @@ export async function getProducts({
       }
 
       const collection = database.collection<Product>("products");
-      const query: Filter<Document> = {};
+      const query: Record<string, unknown> = {};
 
       if (search.trim()) {
         query.$or = [
@@ -149,7 +145,7 @@ export async function getProducts({
         .limit(limit)
         .toArray();
 
-      const products: Product[] = rawProducts.map((p) => normalizeProduct(p));
+      const products: Product[] = rawProducts.map((p: Partial<Product> & Record<string, unknown>) => normalizeProduct(p));
 
       return {
         products,
@@ -316,7 +312,7 @@ export async function getDashboardStats(): Promise<{
       const totalProducts = await collection.countDocuments();
 
       // 2. Category aggregates
-      const categoryDistributionRaw = await collection
+      const categoryDistributionRaw: Array<{ _id: string; value: number }> = await collection
         .aggregate([
           { $group: { _id: "$category", value: { $sum: 1 } } },
         ])

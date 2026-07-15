@@ -120,7 +120,7 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
             </div>
             <div className="text-right">
               <p className="text-sm text-zinc-400">Average Rating</p>
-              <p className="text-3xl font-black text-amber-500">{averageRating ? averageRating.toFixed(1) : "0.0"}</p>
+              <p className="text-3xl font-black text-amber-500">{averageRating ? (Number(averageRating) || 0).toFixed(1) : "0.0"}</p>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">{reviews.length} review{reviews.length === 1 ? "" : "s"}</p>
             </div>
           </div>

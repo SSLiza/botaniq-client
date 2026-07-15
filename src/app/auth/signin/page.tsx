@@ -100,7 +100,7 @@ export default function SignInPage() {
                 autoComplete="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                 className="appearance-none relative block w-full px-3 py-2.5 border border-zinc-300 dark:border-zinc-700 rounded-lg placeholder-zinc-400 text-zinc-900 dark:text-zinc-50 bg-white dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent sm:text-sm transition-all animate-none"
                 placeholder="you@example.com"
               />
@@ -120,7 +120,7 @@ export default function SignInPage() {
                 autoComplete="current-password"
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
                 className="appearance-none relative block w-full px-3 py-2.5 border border-zinc-300 dark:border-zinc-700 rounded-lg placeholder-zinc-400 text-zinc-900 dark:text-zinc-50 bg-white dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent sm:text-sm transition-all animate-none"
                 placeholder="••••••••"
               />

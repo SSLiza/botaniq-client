@@ -75,7 +75,7 @@ export default function ManageItemsTable({ initialProducts }: ManageItemsTablePr
                     </span>
                   </td>
                   <td className="p-4 font-bold text-green-700 dark:text-green-400">
-                    ${plant.price.toFixed(2)}
+                    ${(Number(plant.price) || 0).toFixed(2)}
                   </td>
                   <td className="p-4 text-right space-x-2">
                     <Link

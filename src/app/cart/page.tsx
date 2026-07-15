@@ -177,7 +177,7 @@ export default function CartPage() {
                       {item.title}
                     </h3>
                     <p className="text-xs text-zinc-400 font-semibold">
-                      ${item.price.toFixed(2)} each
+                      ${(Number(item.price) || 0).toFixed(2)} each
                     </p>
                   </div>
 
@@ -208,7 +208,7 @@ export default function CartPage() {
 
                     {/* Price total */}
                     <span className="text-sm font-black text-green-700 dark:text-green-400 min-w-16 text-right">
-                      ${(item.price * item.quantity).toFixed(2)}
+                      ${(Number(item.price) * (Number(item.quantity) || 1)).toFixed(2)}
                     </span>
 
                     {/* Remove */}
@@ -232,22 +232,22 @@ export default function CartPage() {
               <div className="space-y-4 text-sm">
                 <div className="flex justify-between">
                   <span className="text-zinc-500">Subtotal</span>
-                  <span className="font-semibold text-zinc-800 dark:text-zinc-200">${subtotal.toFixed(2)}</span>
+                  <span className="font-semibold text-zinc-800 dark:text-zinc-200">${(Number(subtotal) || 0).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-zinc-500">Delivery</span>
                   <span className="font-semibold text-zinc-800 dark:text-zinc-200">
-                    {delivery === 0 ? "FREE" : `$${delivery.toFixed(2)}`}
+                    {delivery === 0 ? "FREE" : `$${(Number(delivery) || 0).toFixed(2)}`}
                   </span>
                 </div>
                 {delivery > 0 && (
                   <p className="text-[10px] text-zinc-400">
-                    Tip: Add ${(50 - subtotal).toFixed(2)} more for FREE delivery!
+                    Tip: Add ${(50 - (Number(subtotal) || 0)).toFixed(2)} more for FREE delivery!
                   </p>
                 )}
                 <div className="border-t border-zinc-150 dark:border-zinc-800/80 pt-4 flex justify-between font-bold text-base">
                   <span className="text-zinc-900 dark:text-white">Total</span>
-                  <span className="text-green-700 dark:text-green-400">${total.toFixed(2)}</span>
+                  <span className="text-green-700 dark:text-green-400">${(Number(total) || 0).toFixed(2)}</span>
                 </div>
               </div>
 

@@ -147,7 +147,7 @@ export default function AdminDashboardClient({
                 Average Rating
               </span>
               <span className="text-3xl font-black text-amber-500 mt-2 block">
-                ★ {avgRating.toFixed(1)} / 5.0
+                ★ {(Number(avgRating) || 0).toFixed(1)} / 5.0
               </span>
               <span className="text-[10px] text-zinc-400 mt-1 block">Plant review average</span>
             </div>
@@ -157,7 +157,7 @@ export default function AdminDashboardClient({
                 Most Expensive
               </span>
               <span className="text-3xl font-black text-zinc-800 dark:text-white mt-2 block">
-                ${maxPrice.toFixed(2)}
+                ${(Number(maxPrice) || 0).toFixed(2)}
               </span>
               <span className="text-[10px] text-zinc-400 mt-1 block">Highest priced rare item</span>
             </div>
@@ -241,10 +241,10 @@ export default function AdminDashboardClient({
                       {product.category}
                     </td>
                     <td className="py-4 text-sm font-black text-green-700 dark:text-green-400">
-                      ${product.price.toFixed(2)}
+                      ${(Number(product.price) || 0).toFixed(2)}
                     </td>
                     <td className="py-4 text-sm font-bold text-center text-amber-500">
-                      ★ {product.rating.toFixed(1)}
+                      ★ {(Number(product.rating) || 0).toFixed(1)}
                     </td>
                     <td className="py-4 text-right space-x-2">
                       <Link

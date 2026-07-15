@@ -51,7 +51,7 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-zinc-150 dark:bg-zinc-900 shadow-md">
             <Image
-              src="https://images.unsplash.com/photo-1597055181300-e3633a207518?auto=format&fit=crop&w=600&q=80"
+              src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=800&q=80"
               alt="Botanist at greenhouse"
               fill
               className="object-cover"

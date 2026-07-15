@@ -1,9 +1,13 @@
 "use server";
 
-import { db} from "@/lib/db";
+import { getDb } from "@/lib/db";
+import {
+  ObjectId,
+  Filter,
+  Document,
+} from "mongodb";
 
-
-export interface Product {
+export interface Product extends Document {
   id: string;
   title: string;
   shortDescription: string;
@@ -26,8 +30,24 @@ export interface GetProductsParams {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
+function normalizeProduct(p: Partial<Product> & Record<string, unknown>): Product {
+  return {
+    id: String(p.id || p._id || ""),
+    title: String(p.title || ""),
+    shortDescription: String(p.shortDescription || ""),
+    fullDescription: String(p.fullDescription || ""),
+    price: Number(p.price) || 0,
+    rating: Number(p.rating) || 0,
+    category: String(p.category || ""),
+    image: String(p.image || ""),
+    createdAt: String(p.createdAt || new Date().toISOString()),
+    userId: String(p.userId || ""),
+  };
+}
+
 async function fetchFromApi(endpoint: string, options: RequestInit = {}) {
   const url = `${API_URL}${endpoint}`;
+  console.log(url)
   try {
     const res = await fetch(url, {
       ...options,
@@ -70,20 +90,10 @@ export async function getProducts({
       limit: String(limit),
     });
     const res = await fetchFromApi(`/products?${params.toString()}`);
-    const rawProducts = res?.products || (Array.isArray(res) ? res : res?.data || []);
-    
-    const products: Product[] = rawProducts.map((p: any) => ({
-      id: p.id || p._id?.toString() || "",
-      title: p.title || "",
-      shortDescription: p.shortDescription || "",
-      fullDescription: p.fullDescription || "",
-      price: Number(p.price) || 0,
-      rating: Number(p.rating) || 0,
-      category: p.category || "",
-      image: p.image || "",
-      createdAt: p.createdAt || new Date().toISOString(),
-      userId: p.userId || "",
-    }));
+    const rawProducts: Array<Partial<Product> & Record<string, unknown>> =
+      res?.products ?? (Array.isArray(res) ? res : res?.data ?? []);
+
+    const products = rawProducts.map((p) => normalizeProduct(p));
 
     return {
       products,
@@ -95,8 +105,16 @@ export async function getProducts({
     };
   } catch {
     try {
-      const collection = db.collection("products");
-      const query: any = {};
+      const database = await getDb();
+      if (!database) {
+        return {
+          products: [],
+          pagination: { totalCount: 0, totalPages: 1, currentPage: page },
+        };
+      }
+
+      const collection = database.collection<Product>("products");
+      const query: Filter<Document> = {};
 
       if (search.trim()) {
         query.$or = [
@@ -110,7 +128,9 @@ export async function getProducts({
       }
 
       // Determine sorting
-      let sortQuery: any = { createdAt: -1 };
+      let sortQuery: Record<string, 1 | -1> = {
+        createdAt: -1,
+      };
       if (sort === "price-asc") {
         sortQuery = { price: 1 };
       } else if (sort === "price-desc") {
@@ -129,18 +149,7 @@ export async function getProducts({
         .limit(limit)
         .toArray();
 
-      const products: Product[] = rawProducts.map((p) => ({
-        id: p.id || p._id.toString(),
-        title: p.title || "",
-        shortDescription: p.shortDescription || "",
-        fullDescription: p.fullDescription || "",
-        price: Number(p.price) || 0,
-        rating: Number(p.rating) || 0,
-        category: p.category || "",
-        image: p.image || "",
-        createdAt: p.createdAt || new Date().toISOString(),
-        userId: p.userId || "",
-      }));
+      const products: Product[] = rawProducts.map((p) => normalizeProduct(p));
 
       return {
         products,
@@ -165,35 +174,30 @@ export async function getProductById(id: string): Promise<Product | null> {
     const res = await fetchFromApi(`/products/${id}`);
     const p = res?.data || res;
     if (!p || typeof p !== "object") return null;
-    return {
-      id: p.id || p._id?.toString() || "",
-      title: p.title || "",
-      shortDescription: p.shortDescription || "",
-      fullDescription: p.fullDescription || "",
-      price: Number(p.price) || 0,
-      rating: Number(p.rating) || 0,
-      category: p.category || "",
-      image: p.image || "",
-      createdAt: p.createdAt || new Date().toISOString(),
-      userId: p.userId || "",
-    };
+    return normalizeProduct(p);
   } catch {
     try {
-      const collection = db.collection("products");
-      const p = await collection.findOne({ $or: [{ id }, { _id: id } as any] });
+      const database = await getDb();
+      if (!database) {
+        return null;
+      }
+
+      const collection = database.collection<Product>("products");
+
+      const filter = ObjectId.isValid(id)
+        ? {
+          $or: [
+            { id },
+            { _id: new ObjectId(id) },
+          ],
+        }
+        : {
+          id,
+        };
+
+      const p = await collection.findOne(filter);
       if (!p) return null;
-      return {
-        id: p.id || p._id.toString(),
-        title: p.title || "",
-        shortDescription: p.shortDescription || "",
-        fullDescription: p.fullDescription || "",
-        price: Number(p.price) || 0,
-        rating: Number(p.rating) || 0,
-        category: p.category || "",
-        image: p.image || "",
-        createdAt: p.createdAt || new Date().toISOString(),
-        userId: p.userId || "",
-      };
+      return normalizeProduct(p);
     } catch (dbError) {
       console.error("Failed to fetch product by id locally:", dbError);
       return null;
@@ -212,7 +216,7 @@ export async function createProduct(
     });
     return {
       success: true,
-      product: result.product,
+      product: result.product || result.data || result,
     };
   } catch {
     try {
@@ -220,7 +224,6 @@ export async function createProduct(
       const createdAt = new Date().toISOString();
       const rating = 4.5 + Math.random() * 0.5; // Random rating between 4.5 and 5.0 for new plants
 
-      const collection = db.collection("products");
       const newProduct: Product = {
         id,
         title: data.title,
@@ -234,7 +237,14 @@ export async function createProduct(
         userId,
       };
 
-      await collection.insertOne(newProduct as any);
+      const database = await getDb();
+      if (!database) {
+        return { success: false, error: "Database unavailable" };
+      }
+
+      const collection = database.collection<Product>("products");
+
+      await collection.insertOne(newProduct);
 
       return {
         success: true,
@@ -255,8 +265,24 @@ export async function deleteProduct(id: string): Promise<{ success: boolean; err
     });
   } catch {
     try {
-      const collection = db.collection("products");
-      await collection.deleteOne({ $or: [{ id }, { _id: id } as any] });
+      const database = await getDb();
+      if (!database) {
+        return { success: false, error: "Database unavailable" };
+      }
+
+      const collection = database.collection<Product>("products");
+      const filter = ObjectId.isValid(id)
+        ? {
+          $or: [
+            { id },
+            { _id: new ObjectId(id) },
+          ],
+        }
+        : {
+          id,
+        };
+
+      await collection.deleteOne(filter);
       return { success: true };
     } catch (dbError) {
       const errMsg = dbError instanceof Error ? dbError.message : "Failed to delete product";
@@ -275,7 +301,16 @@ export async function getDashboardStats(): Promise<{
     return await fetchFromApi("/dashboard-stats");
   } catch {
     try {
-      const collection = db.collection("products");
+      const database = await getDb();
+      if (!database) {
+        return {
+          totalProducts: 0,
+          categoryDistribution: [],
+          salesTrend: [],
+        };
+      }
+
+      const collection = database.collection("products");
 
       // 1. Total counts
       const totalProducts = await collection.countDocuments();

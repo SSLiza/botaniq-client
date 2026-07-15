@@ -307,9 +307,10 @@ export default function AdminDashboardClient({
                     <td className="py-4 flex items-center gap-4">
                       <div className="relative w-10 h-10 rounded-full overflow-hidden bg-zinc-50 border border-zinc-150 shrink-0">
                         <Image
-                          src={(u.image && (u.image.startsWith("http") || u.image.startsWith("/"))) ? u.image : "/avatar.png"}
+                          src={(u.image && (u.image.startsWith("http") || u.image.startsWith("/"))) ? u.image : "/avatar.jpg"}
                           alt={u.name || "User"}
-                          fill
+                          width={40}
+                          height={40}
                           className="object-cover"
                         />
                       </div>

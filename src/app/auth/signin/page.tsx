@@ -38,36 +38,24 @@ export default function SignInPage() {
     setLoading(true);
     const demoEmail = role === "admin" ? "admin@botaniq.com" : "user@botaniq.com";
     const demoPassword = role === "admin" ? "admin123" : "password123";
-    const demoName = role === "admin" ? "Demo Admin" : "Demo User";
 
     setEmail(demoEmail);
     setPassword(demoPassword);
 
-    // Try signing in first
     const { error: signInError } = await authClient.signIn.email({
       email: demoEmail,
       password: demoPassword,
+      callbackURL: "/",
     });
 
-    if (signInError) {
-      // If user does not exist, automatically sign up
-      const { error: signUpError } = await authClient.signUp.email({
-        email: demoEmail,
-        password: demoPassword,
-        name: demoName,
-        callbackURL: "/",
-      });
-
-      if (signUpError) {
-        setError(signUpError.message || "Failed to create demo credentials");
-        setLoading(false);
-        return;
-      }
-    }
-
     setLoading(false);
-    router.push("/");
-    router.refresh();
+
+    if (signInError) {
+      setError(signInError.message || "Invalid credentials. Please make sure the demo accounts exist in the database.");
+    } else {
+      router.push("/");
+      router.refresh();
+    }
   };
 
   return (

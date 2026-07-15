@@ -1,10 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getDashboardStats } from "@/lib/actions/products";
+import { getRecentReviews } from "@/lib/actions/reviews";
 import StatsSection from "@/components/shared/StatsSection";
+
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const { totalProducts, categoryDistribution, salesTrend } = await getDashboardStats();
+  const reviews = await getRecentReviews(2);
 
   const categories = [
     {
@@ -60,23 +64,6 @@ export default async function Home() {
     }
   ];
 
-  const testimonials = [
-    {
-      name: "Sarah Jenkins",
-      role: "Urban Gardener",
-      quote: "My Fiddle Leaf Fig arrived in perfect condition! The packaging was sturdy and eco-friendly. The online care guides helped me keep it thriving.",
-      rating: 5,
-      avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&h=120&q=80"
-    },
-    {
-      name: "Marcus Chen",
-      role: "Office Manager",
-      quote: "Bought a set of Snake Plants for the office. They require zero effort and look incredibly clean. Dark mode on the website is a nice touch too!",
-      rating: 5,
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=80"
-    }
-  ];
-
   const blogs = [
     {
       title: "How to Keep Your Monstera Fenestrated & Happy",
@@ -93,7 +80,7 @@ export default async function Home() {
     {
       title: "The Ultimate Guide to Plant Re-potting",
       excerpt: "When to scale up pots, choosing organic soils, and avoiding root shock.",
-      image: "https://images.unsplash.com/photo-1597055181300-e3633a207518?auto=format&fit=crop&w=400&q=80",
+      image: "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=400&q=80",
       date: "May 15, 2026"
     }
   ];
@@ -217,30 +204,38 @@ export default async function Home() {
             <p className="text-sm text-zinc-500 max-w-md mx-auto">See what our premium customer circle says about plant condition and delivery care.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {testimonials.map((test) => (
-              <div
-                key={test.name}
-                className="bg-white dark:bg-zinc-900/50 p-8 rounded-2xl border border-zinc-100 dark:border-zinc-800/80 shadow-md flex gap-6"
-              >
-                <img
-                  src={test.avatar}
-                  alt={test.name}
-                  className="h-14 w-14 rounded-full object-cover border border-zinc-200 dark:border-zinc-800 shrink-0"
-                />
-                <div className="space-y-3">
-                  <div className="flex gap-1 text-amber-500">
-                    {Array.from({ length: test.rating }).map((_, i) => (
-                      <span key={i}>★</span>
-                    ))}
+            {reviews.length > 0 ? (
+              reviews.map((review) => (
+                <div
+                  key={review.id}
+                  className="bg-white dark:bg-zinc-900/50 p-8 rounded-2xl border border-zinc-100 dark:border-zinc-800/80 shadow-md"
+                >
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <div className="flex items-center gap-3">
+                        <div className="h-14 w-14 rounded-full bg-green-100 dark:bg-green-950 flex items-center justify-center text-green-700 font-bold">
+                          {review.userName.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{review.userName}</p>
+                          <p className="text-xs text-zinc-400 dark:text-zinc-500">{new Date(review.createdAt).toLocaleDateString()}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-amber-500 font-bold text-sm flex gap-0.5">
+                      {Array.from({ length: review.rating }).map((_, index) => (
+                        <span key={index}>★</span>
+                      ))}
+                    </div>
                   </div>
-                  <p className="text-sm italic text-zinc-600 dark:text-zinc-400">&quot;{test.quote}&quot;</p>
-                  <div>
-                    <h4 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">{test.name}</h4>
-                    <p className="text-xs text-zinc-400">{test.role}</p>
-                  </div>
+                  <p className="mt-5 text-sm italic text-zinc-600 dark:text-zinc-400">&quot;{review.comment}&quot;</p>
                 </div>
+              ))
+            ) : (
+              <div className="md:col-span-2 rounded-3xl border border-dashed border-zinc-200 dark:border-zinc-700/80 bg-white dark:bg-zinc-900/40 p-10 text-center text-zinc-500 dark:text-zinc-400">
+                No reviews are available yet. Once customers leave feedback, this section will update with real testimonials from the database.
               </div>
-            ))}
+            )}
           </div>
         </div>
       </section>
@@ -257,11 +252,12 @@ export default async function Home() {
               key={blog.title}
               className="group flex flex-col bg-white dark:bg-zinc-900/50 rounded-2xl overflow-hidden border border-zinc-100 dark:border-zinc-800/80 shadow-md hover:shadow-xl transition"
             >
-              <div className="relative h-48 overflow-hidden">
+              <div className="relative h-48 overflow-hidden bg-zinc-100 dark:bg-zinc-900/50">
                 <Image
                   src={blog.image}
                   alt={blog.title}
                   fill
+                  unoptimized
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>

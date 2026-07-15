@@ -2,17 +2,41 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Bars, Xmark } from "@gravity-ui/icons";
 import ThemeToggle from "./ThemeToggle";
 import { authClient } from "@/lib/auth-client";
+import { getCart } from "@/lib/cart";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
+  const [cartCount, setCartCount] = useState(0);
+  const [isCartLoading, setIsCartLoading] = useState(true);
+
+  useEffect(() => {
+    const updateCount = async () => {
+      setIsCartLoading(true);
+
+      if (!user?.id) {
+        setCartCount(0);
+        setIsCartLoading(false);
+        return;
+      }
+
+      const cart = await getCart(user.id);
+      const count = cart.reduce((total, item) => total + item.quantity, 0);
+      setCartCount(count);
+      setIsCartLoading(false);
+    };
+
+    updateCount();
+    window.addEventListener("cart-updated", updateCount);
+    return () => window.removeEventListener("cart-updated", updateCount);
+  }, [user?.id]);
 
   const navLinks = [
     { name: "Home", href: "/" },
@@ -23,15 +47,19 @@ export default function Navbar() {
   ];
 
   if (user) {
-    navLinks.push({ name: "Dashboard", href: "/dashboard/user" });
+    const currentUser = user as typeof user & { role?: string };
 
-    const userAny = user as any;
-    const isAdmin = userAny.role === "admin" || user.email === "admin@botaniq.com";
-    if (isAdmin) {
-      navLinks.push({ name: "Admin Portal", href: "/dashboard/admin" });
-    }
+    const isAdmin = currentUser.role === "admin";
 
-    navLinks.push({ name: "Cart", href: "/cart" });
+    navLinks.push({
+      name: "Dashboard",
+      href: isAdmin ? "/dashboard/admin" : "/dashboard/user",
+    });
+
+    navLinks.push({
+      name: isCartLoading ? "Cart …" : `Cart (${cartCount})`,
+      href: "/cart",
+    });
   }
 
   const isActive = (href: string) => {
@@ -75,8 +103,8 @@ export default function Navbar() {
               key={link.name}
               href={link.href}
               className={`transition font-medium ${isActive(link.href)
-                  ? "text-green-700 dark:text-green-400"
-                  : "text-zinc-600 hover:text-green-700 dark:text-zinc-300 dark:hover:text-green-400"
+                ? "text-green-700 dark:text-green-400"
+                : "text-zinc-600 hover:text-green-700 dark:text-zinc-300 dark:hover:text-green-400"
                 }`}
             >
               {link.name}
@@ -88,12 +116,12 @@ export default function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           <ThemeToggle />
 
-          {!isPending && (
+          {!isPending ? (
             <>
               {session ? (
                 <>
                   <Image
-                    src={(session.user.image && (session.user.image.startsWith("http") || session.user.image.startsWith("/"))) ? session.user.image : "/avatar.png"}
+                    src={(session.user.image && (session.user.image.startsWith("http") || session.user.image.startsWith("/"))) ? session.user.image : "/avatar.jpg"}
                     alt={session.user.name || "User"}
                     width={40}
                     height={40}
@@ -123,6 +151,11 @@ export default function Navbar() {
                 </>
               )}
             </>
+          ) : (
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-800" />
+              <div className="h-9 w-24 animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-800" />
+            </div>
           )}
         </div>
 
@@ -152,8 +185,8 @@ export default function Navbar() {
                 href={link.href}
                 onClick={() => setIsOpen(false)}
                 className={`font-medium ${isActive(link.href)
-                    ? "text-green-700 dark:text-green-400"
-                    : "text-zinc-700 dark:text-zinc-300"
+                  ? "text-green-700 dark:text-green-400"
+                  : "text-zinc-700 dark:text-zinc-300"
                   }`}
               >
                 {link.name}

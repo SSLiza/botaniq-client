@@ -69,9 +69,10 @@ export default async function UserDashboardPage() {
           <div className="lg:col-span-1 bg-white dark:bg-zinc-900 rounded-3xl p-8 border border-zinc-100 dark:border-zinc-800/80 shadow-xl shadow-zinc-100/40 dark:shadow-none flex flex-col items-center text-center space-y-6">
             <div className="relative w-32 h-32 rounded-full overflow-hidden border-4 border-green-50 dark:border-zinc-800/50 shadow-inner">
               <Image
-                src={(user.image && (user.image.startsWith("http") || user.image.startsWith("/"))) ? user.image : "/avatar.png"}
+                src={(user.image && (user.image.startsWith("http") || user.image.startsWith("/"))) ? user.image : "/avatar.jpg"}
                 alt={user.name || "User"}
-                fill
+                width={128}
+                height={128}
                 priority
                 className="object-cover"
               />

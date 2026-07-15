@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createProduct } from "@/lib/actions/products";
+import { toast } from "react-toastify";
 
 interface AddItemFormProps {
   userId: string;
@@ -44,12 +45,17 @@ export default function AddItemForm({ userId }: AddItemFormProps) {
 
     setLoading(false);
 
-    if (res.success) {
-      router.push("/shop");
-      router.refresh();
-    } else {
-      setError(res.error || "Failed to create plant listing");
-    }
+if (res.success) {
+  toast.success("🌱 Plant added successfully!");
+
+  setTimeout(() => {
+    router.push("/shop");
+    router.refresh();
+  }, 1200);
+} else {
+  toast.error(res.error || "Failed to create plant listing");
+  setError(res.error || "Failed to create plant listing");
+}
   };
 
   return (

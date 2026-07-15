@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { getProductById, getProducts } from "@/lib/actions/products";
+import AddToBasketButton from "@/components/shop/AddToBasketButton";
+import ProductReviews from "@/components/shop/ProductReviews";
 
 export default async function ProductDetailsPage({
   params,
@@ -86,9 +88,7 @@ export default async function ProductDetailsPage({
               {product.fullDescription}
             </p>
 
-            <button className="w-full sm:w-auto px-8 py-3 rounded-full bg-green-700 hover:bg-green-800 dark:bg-green-600 dark:hover:bg-green-700 text-white text-sm font-bold shadow-lg shadow-green-700/20 cursor-pointer transition">
-              Add to Basket
-            </button>
+            <AddToBasketButton product={product} />
           </div>
         </div>
 
@@ -107,32 +107,7 @@ export default async function ProductDetailsPage({
           </div>
         </div>
 
-        {/* Reviews Section */}
-        <div className="space-y-6">
-          <h2 className="text-xl font-black text-zinc-950 dark:text-white">
-            Client Reviews
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white dark:bg-zinc-900/40 border border-zinc-100 dark:border-zinc-800/80 p-6 rounded-2xl shadow-sm">
-              <div className="flex justify-between mb-3 text-sm">
-                <span className="font-bold text-zinc-800 dark:text-zinc-200">Olivia K.</span>
-                <span className="text-amber-500 font-bold">★★★★★</span>
-              </div>
-              <p className="text-xs text-zinc-500 leading-relaxed">
-                &quot;Incredibly fast delivery and very professional packing. The plant is beautiful, healthy, and growing rapidly.&quot;
-              </p>
-            </div>
-            <div className="bg-white dark:bg-zinc-900/40 border border-zinc-100 dark:border-zinc-800/80 p-6 rounded-2xl shadow-sm">
-              <div className="flex justify-between mb-3 text-sm">
-                <span className="font-bold text-zinc-800 dark:text-zinc-200">Liam P.</span>
-                <span className="text-amber-500 font-bold">★★★★★</span>
-              </div>
-              <p className="text-xs text-zinc-500 leading-relaxed">
-                &quot;The soil was still perfectly damp when it arrived. Exceptional care in packaging. Will buy again!&quot;
-              </p>
-            </div>
-          </div>
-        </div>
+        <ProductReviews productId={product.id} />
 
         {/* Related Items Section */}
         {related.length > 0 && (
